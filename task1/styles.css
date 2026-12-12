@@ -2,3 +2,8 @@ p {
     color: darkblue;
     font-size: 1.1rem;
 }
+body{
+    font-family: sans-serif;
+    background: #eef2f6;
+    color: #14213d;
+}
