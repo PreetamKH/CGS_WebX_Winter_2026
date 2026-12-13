@@ -1,18 +1,19 @@
 *, *::before, *::after {
     box-sizing: border-box;
 }
+html { scroll-behavior: smooth; }
 p {
-    color: darkblue;
     font-size: 1.1rem;
 }
 body{
     font-family: sans-serif;
     background: #eef2f6;
     color: #14213d;
+    margin: 0;
+    line-height: 1.6;
 }
 h1 {
     color: #2f5bea;
-    font-size: 2.5rem;
 }
 h2 {
     font-size: 2rem;
@@ -20,9 +21,11 @@ h2 {
 .card {
     padding: 1rem;
     border: 2px solid #cfd8e6;
-    margin: 1rem;
+    flex: 1 1 13rem;
 }
+.cards { display: flex; flex-wrap: wrap; gap: 1rem; }
 nav {
+    padding: 1rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -34,39 +37,38 @@ nav ul {
     margin: 0;
     padding: 0;
 }
-#skills .card {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-}
-.card {
-    flex: 1 1 13rem;
-}
 .hero {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 40px;
-  padding: 80px 10%;
+  gap: 2.5rem;
+  padding: 5rem 10%;
 }
 
 .hero-text {
-  flex: 1;
+   flex: 3;
 }
 
 .hero-image {
-  flex: 1;
+   flex: 1;
 }
 
 .hero-image img {
   width: 100%;
-  max-width: 350px;
+  max-width: 20rem;
+  aspect-ratio: 1/1;
+  height: auto;
+  object-fit: cover;
   border-radius: 50%;
 }
-.hero img { width: 100%; max-width: 20rem; }
+footer {
+    display: inline-block;
+    unicode-bidi: isolate;
+    padding: 2rem 10%;
+}
 section { padding: 3rem 1.25rem; }
-h1 { font-size: clamp(2rem, 5vm, 3.5rem); }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
 img { max-width: 100%; }
 @media (max-width: 48rem) {
     .hero {
@@ -74,7 +76,8 @@ img { max-width: 100%; }
         align-items: flex-start;
     }
     nav {
-        flex-wrap: warp;
+        flex-wrap: wrap;
         gap: 0.5rem 1rem;
     }
 }
+
