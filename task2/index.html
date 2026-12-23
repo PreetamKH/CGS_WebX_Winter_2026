@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Weather Viewer</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="favicon.ico">
 </head>
 <body>
-  <h1>Weather Viewer</h1>
-  <input type="text" id="city" placeholder="Enter a city">
-  <button id="search">Search</button>
-  <div id="result"></div>
-
+  <main class="app">
+    <h1>Weather Viewer</h1>
+    <div class="search-row">
+      <input type="text" id="city" placeholder="Enter a city">
+      <button id="search">Search</button>
+      <button id="locate">Use my Location</button>
+    </div>
+  <div id="result" aria-live="polite"></div>
+  </main>  
   <script src="script.js"></script>
 </body>
 </html>
