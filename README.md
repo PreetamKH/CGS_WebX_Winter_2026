@@ -2,7 +2,7 @@
 
 | Task | Live URL |
 |------|----------|
-| Task 1 | https://PreetamKH.github.io/CGS_WebX_Winter_2026/task1/ |
+| Task 1 | https://github.com/PreetamKH/CGS_WebX_Winter_2026.git |
 | Task 2 | https://cgs-webx-winter-2026.netlify.app |
 
 ## Task 2: Weather Viewer
