@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 function Card({ title, year, genre, rating }) {
   return (
     <div className="card">
@@ -17,21 +19,64 @@ const movies = [
   { id: 5, title: "Avengers: Doomsday", year: 2026, genre: "Action", rating: 9.1 },
 ];
 
+const genres = ["All", ...new Set(movies.map((movie) => movie.genre))];
+
 function App() {
+  const [search, setSearch] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("All");
+
+  const filteredMovies = movies.filter((movie) => {
+    const matchesSearch = movie.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesGenre =
+      selectedGenre === "All" || movie.genre === selectedGenre;
+    return matchesSearch && matchesGenre;
+  });
+
   return (
     <main>
       <h1>Movie Explorer</h1>
-      <div className="grid">
-        {movies.map((movie) => (
-          <Card
-            key={movie.id}
-            title={movie.title}
-            year={movie.year}
-            genre={movie.genre}
-            rating={movie.rating}
-          />
+
+      <input
+        className="search"
+        type="text"
+        placeholder="Search movies..."
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
+      <div className="filters">
+        {genres.map((genre) => (
+          <button
+            key={genre}
+            className={genre === selectedGenre ? "chip active" : "chip"}
+            onClick={() => setSelectedGenre(genre)}
+          >
+            {genre}
+          </button>
         ))}
       </div>
+
+      <p>
+        Showing {filteredMovies.length} of {movies.length} movies
+      </p>
+
+      {filteredMovies.length === 0 ? (
+        <p>No movies match your search.</p>
+      ) : (
+        <div className="grid">
+          {filteredMovies.map((movie) => (
+            <Card
+              key={movie.id}
+              title={movie.title}
+              year={movie.year}
+              genre={movie.genre}
+              rating={movie.rating}
+            />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
