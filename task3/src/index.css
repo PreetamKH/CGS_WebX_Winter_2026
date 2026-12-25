@@ -56,3 +56,37 @@ main {
   background: #2563eb;
   color: white;
 }
+
+.poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ddd;
+  color: #666;
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  margin: 0.5rem 0;
+}
+
+.message {
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  background: #fff8e1;
+  color: #8a6d00;
+}
+
+.message.error {
+  background: #fdecea;
+  color: #b3261e;
+}

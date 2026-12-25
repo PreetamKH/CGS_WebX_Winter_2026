@@ -1,47 +1,98 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function Card({ title, year, genre, rating }) {
+const API_URL = "https://api.tvmaze.com/shows?page=0";
+
+function Card({ title, year, genres, rating, image }) {
   return (
     <div className="card">
+      {image ? (
+        <img className="poster" src={image} alt={title + " poster"} loading="lazy" />
+      ) : (
+        <div className="poster placeholder">No image</div>
+      )}
       <h2>{title}</h2>
       <p>Year: {year}</p>
-      <p>Genre: {genre}</p>
-      <p>Rating: {rating}/10</p>
+      <p>Genres: {genres.length > 0 ? genres.join(", ") : "None listed"}</p>
+      <p>Rating: {rating ?? "N/A"}</p>
     </div>
   );
 }
 
-const movies = [
-  { id: 1, title: "Inception", year: 2010, genre: "Sci-Fi", rating: 8.8 },
-  { id: 2, title: "The Dark Knight", year: 2008, genre: "Action", rating: 9.0 },
-  { id: 3, title: "Interstellar", year: 2014, genre: "Sci-Fi", rating: 8.7 },
-  { id: 4, title: "Parasite", year: 2019, genre: "Thriller", rating: 8.5 },
-  { id: 5, title: "Avengers: Doomsday", year: 2026, genre: "Action", rating: 9.1 },
-];
-
-const genres = ["All", ...new Set(movies.map((movie) => movie.genre))];
-
 function App() {
+  const [shows, setShows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
 
-  const filteredMovies = movies.filter((movie) => {
-    const matchesSearch = movie.title
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadShows() {
+      try {
+        const res = await fetch(API_URL, { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error("Request failed (status " + res.status + ")");
+        }
+        const data = await res.json();
+        setShows(data);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        if (err instanceof TypeError) {
+          setError("Network error. Check your internet connection.");
+        } else {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadShows();
+
+    return () => controller.abort();
+  }, []);
+
+  const allGenres = new Set(shows.flatMap((show) => show.genres));
+  const genres = ["All", ...[...allGenres].sort()];
+
+  const filteredShows = shows.filter((show) => {
+    const matchesSearch = show.name
       .toLowerCase()
       .includes(search.toLowerCase());
     const matchesGenre =
-      selectedGenre === "All" || movie.genre === selectedGenre;
+      selectedGenre === "All" || show.genres.includes(selectedGenre);
     return matchesSearch && matchesGenre;
   });
 
+  if (loading) {
+    return (
+      <main>
+        <h1>Show Explorer</h1>
+        <p className="message">Loading shows...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <h1>Show Explorer</h1>
+        <p className="message error">{error}</p>
+      </main>
+    );
+  }
+
   return (
     <main>
-      <h1>Movie Explorer</h1>
+      <h1>Show Explorer</h1>
 
       <input
         className="search"
         type="text"
-        placeholder="Search movies..."
+        placeholder="Search shows..."
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
@@ -59,20 +110,21 @@ function App() {
       </div>
 
       <p>
-        Showing {filteredMovies.length} of {movies.length} movies
+        Showing {filteredShows.length} of {shows.length} shows
       </p>
 
-      {filteredMovies.length === 0 ? (
-        <p>No movies match your search.</p>
+      {filteredShows.length === 0 ? (
+        <p>No shows match your search.</p>
       ) : (
         <div className="grid">
-          {filteredMovies.map((movie) => (
+          {filteredShows.map((show) => (
             <Card
-              key={movie.id}
-              title={movie.title}
-              year={movie.year}
-              genre={movie.genre}
-              rating={movie.rating}
+              key={show.id}
+              title={show.name}
+              year={show.premiered ? show.premiered.slice(0, 4) : "Unknown"}
+              genres={show.genres}
+              rating={show.rating.average}
+              image={show.image ? show.image.medium : null}
             />
           ))}
         </div>
