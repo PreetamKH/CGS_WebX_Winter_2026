@@ -212,7 +212,7 @@ function App() {
           {filteredShows.map((show) => (
             <Card
               key={show.id}
-              title={show.name}
+              title={show.name} 
               year={show.premiered ? show.premiered.slice(0, 4) : "Unknown"}
               genres={show.genres}
               rating={show.rating.average}
