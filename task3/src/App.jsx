@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocalStorage } from "./useLocalStorage";
 
 const API_URL = "https://api.tvmaze.com/shows?page=0";
 
@@ -13,9 +14,32 @@ function Page({ children }) {
   );
 }
 
-function Card({ title, year, genres, rating, image }) {
+function Card({
+  title,
+  year,
+  genres,
+  rating,
+  image,
+  isFavorite,
+  onToggleFavorite,
+}) {
   return (
-    <div className="flex flex-col rounded-xl bg-white p-4 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
+    <div className="relative flex flex-col rounded-xl bg-white p-4 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
+      <button
+        onClick={onToggleFavorite}
+        aria-pressed={isFavorite}
+        aria-label={
+          isFavorite
+            ? "Remove " + title + " from favorites"
+            : "Add " + title + " to favorites"
+        }
+        className="absolute right-6 top-6 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-xl shadow"
+      >
+        <span className={isFavorite ? "text-red-500" : "text-gray-400"}>
+          {isFavorite ? "♥" : "♡"}
+        </span>
+      </button>
+
       {image ? (
         <img
           className="mb-2 aspect-[2/3] w-full rounded-lg object-cover"
@@ -46,6 +70,9 @@ function App() {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [favorites, setFavorites] = useLocalStorage("favorites", []);
+  const searchRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,6 +104,27 @@ function App() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    function onKeyDown(event) {
+      const input = searchRef.current;
+      if (event.key === "/" && input && document.activeElement !== input) {
+        event.preventDefault();
+        input.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function toggleFavorite(id) {
+    setFavorites((current) =>
+      current.includes(id)
+        ? current.filter((favId) => favId !== id)
+        : [...current, id]
+    );
+  }
+
   const allGenres = new Set(shows.flatMap((show) => show.genres));
   const genres = ["All", ...[...allGenres].sort()];
 
@@ -86,7 +134,8 @@ function App() {
       .includes(search.toLowerCase());
     const matchesGenre =
       selectedGenre === "All" || show.genres.includes(selectedGenre);
-    return matchesSearch && matchesGenre;
+    const matchesFavorites = !showFavorites || favorites.includes(show.id);
+    return matchesSearch && matchesGenre && matchesFavorites;
   });
 
   if (loading) {
@@ -112,9 +161,10 @@ function App() {
   return (
     <Page>
       <input
+        ref={searchRef}
         className="mb-4 w-full rounded-md border border-slate-300 bg-white p-3 text-base outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
         type="text"
-        placeholder="Search shows..."
+        placeholder='Search shows... (press "/" to jump here)'
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
@@ -133,6 +183,18 @@ function App() {
             {genre}
           </button>
         ))}
+
+        <button
+          aria-pressed={showFavorites}
+          className={
+            showFavorites
+              ? "cursor-pointer rounded-full border border-red-500 bg-red-500 px-3.5 py-1.5 text-sm text-white"
+              : "cursor-pointer rounded-full border border-red-500 bg-white px-3.5 py-1.5 text-sm text-red-500 hover:bg-red-50"
+          }
+          onClick={() => setShowFavorites(!showFavorites)}
+        >
+          ♥ Favorites ({favorites.length})
+        </button>
       </div>
 
       <p className="mb-4 text-sm text-slate-500">
@@ -141,7 +203,9 @@ function App() {
 
       {filteredShows.length === 0 ? (
         <p className="py-8 text-center text-slate-500">
-          No shows match your search.
+          {showFavorites && favorites.length === 0
+            ? "You have no favorites yet. Click a heart on any show to add one."
+            : "No shows match your search."}
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -153,6 +217,8 @@ function App() {
               genres={show.genres}
               rating={show.rating.average}
               image={show.image ? show.image.medium : null}
+              isFavorite={favorites.includes(show.id)}
+              onToggleFavorite={() => toggleFavorite(show.id)}
             />
           ))}
         </div>
