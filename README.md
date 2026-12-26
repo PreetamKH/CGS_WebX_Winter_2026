@@ -4,6 +4,7 @@
 |------|----------|
 | Task 1 | https://github.com/PreetamKH/CGS_WebX_Winter_2026.git |
 | Task 2 | https://cgs-webx-winter-2026.netlify.app |
+| Task 3 | https://your-task3-site.netlify.app |
 
 ## Task 2: Weather Viewer
 Search a city or use your location to see live weather from the Open-Meteo API.
