@@ -1,11 +1,11 @@
 export {};//makes the file a module so its variable names dont clash with browser global like `name` or status 
 //basic types 
 const userName: string = "Asha";
-let age: number = 20;
+const age: number = 20;
 const isStudent: boolean = true;
 const temps: number[] = [22, 25, 19, 30, 27];
 const place: [string, number] = ["Bengaluru", 24];// a tuple
-let city = "Bengaluru";// no annotation typescript inferes string
+const city = "Bengaluru";// no annotation typescript inferes string
 console.log(userName, age, isStudent, temps, place, city);
 // functions
 function greet(person: string): string {
@@ -36,9 +36,13 @@ function getYear(s: Show): string {
 console.log(show.name, getYear(show));
 //type aliases and literal unions
 type Status = "todo" | "in-progress" | "done";
-let taskStatus: Status = "todo";
-taskStatus = "done";
-console.log(taskStatus);
+
+function printStatus(status: Status): void {
+  console.log(status);
+}
+
+printStatus("todo");
+printStatus("done");
 //ueility types
 type ShowPreview = Pick<Show, "id" | "name">;
 type ShowDraft = Omit<Show, "id">;

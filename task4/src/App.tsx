@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { fetchJson } from "./api";
 import { useLocalStorage } from "./useLocalStorage";
-import { isSortOption } from "./types";
 import type { FetchState, Show, SortOption } from "./types";
+import { isNumberArray, isSortOption } from "./types";
 
 const API_URL = "https://api.tvmaze.com/shows?page=0";
 
@@ -110,7 +110,11 @@ function App() {
   const [selectedGenre, setSelectedGenre] = useState("All");
   const [sortBy, setSortBy] = useState<SortOption>("default");
   const [showFavorites, setShowFavorites] = useState(false);
-  const [favorites, setFavorites] = useLocalStorage<number[]>("favorites", []);
+  const [favorites, setFavorites] = useLocalStorage<number[]>(
+    "favorites",
+    [],
+    isNumberArray
+  );
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

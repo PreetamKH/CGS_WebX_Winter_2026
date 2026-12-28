@@ -16,3 +16,10 @@ export type SortOption = "default" | "rating" | "name";
 export function isSortOption(value: string): value is SortOption {
     return value === "default" || value === "rating" || value === "name";
 }
+
+export function isNumberArray(value: unknown): value is number[] {
+    return (
+        Array.isArray(value) && 
+        value.every((item: unknown) => typeof item === "number")
+    );
+}
