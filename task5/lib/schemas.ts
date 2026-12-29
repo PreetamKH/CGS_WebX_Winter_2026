@@ -24,3 +24,11 @@ export const ExpenseInputSchema = z.object({
 });
 
 export type ExpenseInput = z.infer<typeof ExpenseInputSchema>;
+
+export const ExpenseSchema = ExpenseInputSchema.extend({
+    id: z.number().int().positive(),
+});
+
+export const ExpenseListSchema = z.array(ExpenseSchema);
+
+export type Expense = z.infer<typeof ExpenseSchema>;

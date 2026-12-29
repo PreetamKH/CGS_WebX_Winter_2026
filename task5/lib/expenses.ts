@@ -1,28 +1,36 @@
-import type { ExpenseInput } from "./schemas";
-
-export type Expense = ExpenseInput & { id: number };
-
-const seed: Expense[] = [
-  { id: 1, title: "Lunch", amount: 120, category: "Food", date: "2026-12-27" },
-  { id: 2, title: "Metro card", amount: 500, category: "Travel", date: "2026-12-26" },
-  { id: 3, title: "Notebook", amount: 80, category: "Study", date: "2026-12-25" },
-];
-
-const globalStore = globalThis as typeof globalThis & {
-  expenseStore?: { items: Expense[]; nextId: number };
-};
-const store = (globalStore.expenseStore ??= { items: [...seed], nextId: 4 });
+import { sql } from "./db";
+import { ExpenseListSchema, ExpenseSchema } from "./schemas";
+import type { Expense, ExpenseInput } from "./schemas";
 
 export async function getExpenses(): Promise<Expense[]> {
-  return [...store.items].sort((a, b) => b.date.localeCompare(a.date));
+  const rows = await sql`
+    SELECT id, title, amount::float8 AS amount, category,
+           to_char(date, 'YYYY-MM-DD') AS date
+    FROM expenses
+    ORDER BY expenses.date DESC, expenses.id DESC
+  `;
+  return ExpenseListSchema.parse(rows);
 }
 
 export async function getExpense(id: number): Promise<Expense | undefined> {
-  return store.items.find((expense) => expense.id === id);
+  if (!Number.isInteger(id)) {
+    return undefined;
+  }
+  const rows = await sql`
+    SELECT id, title, amount::float8 AS amount, category,
+           to_char(date, 'YYYY-MM-DD') AS date
+    FROM expenses
+    WHERE id = ${id}
+  `;
+  return rows.length > 0 ? ExpenseSchema.parse(rows[0]) : undefined;
 }
 
 export async function createExpense(input: ExpenseInput): Promise<Expense> {
-  const expense: Expense = { id: store.nextId++, ...input };
-  store.items.push(expense);
-  return expense;
+  const rows = await sql`
+    INSERT INTO expenses (title, amount, category, date)
+    VALUES (${input.title}, ${input.amount}, ${input.category}, ${input.date})
+    RETURNING id, title, amount::float8 AS amount, category,
+              to_char(date, 'YYYY-MM-DD') AS date
+  `;
+  return ExpenseSchema.parse(rows[0]);
 }
