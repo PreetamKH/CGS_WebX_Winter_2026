@@ -2,13 +2,16 @@
 
 | Task | Live URL |
 |------|----------|
-| Task 1 | https://github.com/PreetamKH/CGS_WebX_Winter_2026.git |
+| Task 1 | https://github.com/PreetamKH/CGS_WebX_Winter_2026.git/task1/ |
 | Task 2 | https://cgs-webx-winter-2026.netlify.app |
 | Task 3 | https://cgs-webx-winter-2026-task3.netlify.app |
 | Task 4 | https://cgs-webx-winter-2026-task4.netlify.app |
-| Task 4 | https://task5-teal-gamma.vercel.app |
+| Task 5 | https://task5-teal-gamma.vercel.app |
 
-//some error with the task3 link found now
+## Task 1: Portfolio
+Personal portfolio built with semantic HTML, a Flexbox navbar and cards, and responsive CSS. No JavaScript.
+Run locally: open `task1/index.html` in a browser.
+
 ## Task 2: Weather Viewer
 Search a city or use your location to see live weather from the Open-Meteo API.
 Built with HTML, CSS, and Vanilla JS (fetch, async/await).
