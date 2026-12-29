@@ -6,6 +6,7 @@
 | Task 2 | https://cgs-webx-winter-2026.netlify.app |
 | Task 3 | https://cgs-webx-winter-2026-task3.netlify.app |
 | Task 4 | https://cgs-webx-winter-2026-task4.netlify.app |
+| Task 4 | https://task5-teal-gamma.vercel.app |
 
 //some error with the task3 link found now
 ## Task 2: Weather Viewer
@@ -22,3 +23,18 @@ Run locally: `cd task3` , `npm install`, `npm run dev`.
 The Task 3 app rebuilt with strict TypeScript: typed props, typed state and events, a discriminated union for loading/error/success, a generic `fetchJson<T>` helper, and a runtime-validated `useLocalStorage<T>` hook. No `any`.
 Run locally: `cd task4`,`npm install`,`npm run dev`
 and fixed task3 link of show explorer.
+
+## Task 5: Expense Tracker (Next.js)
+Full-stack app: add, edit, and delete expenses, with a spending summary by category.
+- Next.js App Router with Server Components and Client Components
+- Route Handlers for GET, POST, PATCH, DELETE
+- Zod validation of every request on the server, with 400 errors
+- Neon Postgres for storage
+- Demo only: there is no login, so don't enter real financial data
+
+Run locally:
+1. `cd task5`
+2. `npm install`
+3. Copy `.env.example` to `.env.local` and put in your own Neon `DATABASE_URL`
+4. Create the table (SQL is in `task5/schema.sql`)
+5. `npm run dev`
